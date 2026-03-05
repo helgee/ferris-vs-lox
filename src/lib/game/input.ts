@@ -11,20 +11,22 @@ const KEY_MAP: Record<string, Direction> = {
   d: "right",
 };
 
+export function queueDirection(state: GameState, dir: Direction): void {
+  if (state.phase === "playing" && state.inputQueue.length < 3) {
+    state.inputQueue.push(dir);
+  }
+}
+
 export function createInputHandler(state: GameState): () => void {
   function onKeyDown(e: KeyboardEvent) {
     const dir = KEY_MAP[e.key];
-    if (dir && state.phase === "playing") {
+    if (dir) {
       e.preventDefault();
-      // Only queue if queue is small to prevent input buildup
-      if (state.inputQueue.length < 3) {
-        state.inputQueue.push(dir);
-      }
+      queueDirection(state, dir);
     }
   }
 
   window.addEventListener("keydown", onKeyDown);
 
-  // Return cleanup function
   return () => window.removeEventListener("keydown", onKeyDown);
 }

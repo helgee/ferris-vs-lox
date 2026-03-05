@@ -2,8 +2,9 @@
   import { onMount } from "svelte";
   import { CANVAS_W, CANVAS_H } from "./game/constants";
   import { createInitialState, resetPlayer, generateLanes } from "./game/state";
-  import { createInputHandler } from "./game/input";
+  import { createInputHandler, queueDirection } from "./game/input";
   import { startGameLoop } from "./game/loop";
+  import type { Direction } from "./game/types";
 
   let canvas: HTMLCanvasElement;
   let state = createInitialState();
@@ -25,6 +26,10 @@
 
   function restart() {
     startGame();
+  }
+
+  function tap(dir: Direction) {
+    queueDirection(state, dir);
   }
 
   onMount(() => {
@@ -69,6 +74,15 @@
       <button onclick={restart}>Play Again</button>
     </div>
   {/if}
+
+  <div class="dpad">
+    <button class="dpad-btn up" ontouchstart={(e) => { e.preventDefault(); tap("up"); }} onclick={() => tap("up")}>&#9650;</button>
+    <div class="dpad-mid">
+      <button class="dpad-btn left" ontouchstart={(e) => { e.preventDefault(); tap("left"); }} onclick={() => tap("left")}>&#9664;</button>
+      <button class="dpad-btn right" ontouchstart={(e) => { e.preventDefault(); tap("right"); }} onclick={() => tap("right")}>&#9654;</button>
+    </div>
+    <button class="dpad-btn down" ontouchstart={(e) => { e.preventDefault(); tap("down"); }} onclick={() => tap("down")}>&#9660;</button>
+  </div>
 </div>
 
 <style>
@@ -130,5 +144,46 @@
   .final-score {
     font-size: 1.4em !important;
     font-weight: bold;
+  }
+
+  .dpad {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-top: 16px;
+  }
+
+  .dpad-mid {
+    display: flex;
+    gap: 4px;
+  }
+
+  .dpad-btn {
+    width: 64px;
+    height: 64px;
+    font-size: 24px;
+    border: none;
+    border-radius: 12px;
+    background: #333;
+    color: #ddd;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .dpad-btn:active {
+    background: #555;
+  }
+
+  .left {
+    margin-right: 60px;
+  }
+
+  @media (pointer: coarse) {
+    .dpad {
+      display: flex;
+    }
   }
 </style>
